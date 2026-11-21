@@ -12,7 +12,7 @@ contract MyToken is ManagedAccess {
     uint8 public decimals; // int
 
     uint256 public totalSupply;
-    mapping(address => uint256) public balanceof;
+    mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
 
     constructor(
@@ -36,8 +36,8 @@ contract MyToken is ManagedAccess {
         address spender = msg.sender;
         require(allowance[from][spender] >= amount, "insufficient allowance");
         allowance[from][spender] -= amount;
-        balanceof[from] -= amount;
-        balanceof[to] += amount;
+        balanceOf[from] -= amount;
+        balanceOf[to] += amount;
         emit Transfer(from, to, amount);
     }
     function mint(uint256 amount, address to) external onlyManager {
@@ -50,14 +50,14 @@ contract MyToken is ManagedAccess {
 
     function _mint(uint256 amount, address to) internal {
         totalSupply += amount;
-        balanceof[to] += amount;
+        balanceOf[to] += amount;
         emit Transfer(address(0), to, amount);
     }
 
     function transfer(uint256 amount, address to) external {
-        require(balanceof[msg.sender] >= amount, "insufficient balance");
-        balanceof[msg.sender] -= amount;
-        balanceof[to] += amount;
+        require(balanceOf[msg.sender] >= amount, "insufficient balance");
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to] += amount;
 
         emit Transfer(msg.sender, to, amount);
     }

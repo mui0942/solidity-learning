@@ -40,7 +40,7 @@ describe("TinyBank", () => {
       await tinyBankC.stake(stakingAmount);
       expect(await tinyBankC.staked(signer0.address)).equal(stakingAmount);
       expect(await tinyBankC.totalStaked()).equal(stakingAmount);
-      expect(await myTokenC.balanceof(tinyBankC)).equal(
+      expect(await myTokenC.balanceOf(tinyBankC)).equal(
         await tinyBankC.totalStaked(),
       );
     });
@@ -70,7 +70,7 @@ describe("TinyBank", () => {
       }
 
       await tinyBankC.withdraw(stakingAmount);
-      expect(await myTokenC.balanceof(signer0.address)).equal(
+      expect(await myTokenC.balanceOf(signer0.address)).equal(
         hre.ethers.parseUnits((BLOCKS + MINTING_AMOUNT + 1n).toString()),
       );
     });

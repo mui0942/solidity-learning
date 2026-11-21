@@ -38,7 +38,7 @@ describe("Mytoken", () => {
   describe("Mint", () => {
     it("should return 1MT balance for signer0", async () => {
       const signer0 = signers[0];
-      expect(await myTokenC.balanceof(signer0)).equal(
+      expect(await myTokenC.balanceOf(signer0)).equal(
         MINTING_AMOUNT * 10n ** DECIMALS,
       );
     });
@@ -69,7 +69,7 @@ describe("Mytoken", () => {
           signer1.address,
           hre.ethers.parseUnits("0.5", DECIMALS),
         );
-      expect(await myTokenC.balanceof(signer1.address)).equal(
+      expect(await myTokenC.balanceOf(signer1.address)).equal(
         hre.ethers.parseUnits("0.5", DECIMALS),
       );
     });
@@ -123,11 +123,11 @@ describe("Mytoken", () => {
           hre.ethers.parseUnits("10", DECIMALS),
         );
       //signer 1이 입금 받은지 확인
-      expect(await myTokenC.balanceof(signer1.address)).equal(
+      expect(await myTokenC.balanceOf(signer1.address)).equal(
         hre.ethers.parseUnits("10", DECIMALS),
       );
       //signer 0의 잔고 확인
-      expect(await myTokenC.balanceof(signer0.address)).equal(
+      expect(await myTokenC.balanceOf(signer0.address)).equal(
         MINTING_AMOUNT * 10n ** DECIMALS -
           hre.ethers.parseUnits("10", DECIMALS),
       );
