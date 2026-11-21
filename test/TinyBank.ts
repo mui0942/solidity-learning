@@ -8,8 +8,10 @@ describe("TinyBank", () => {
   let signers: HardhatEthersSigner[];
   let myTokenC: MyToken;
   let tinyBankC: TinyBank;
+  let managers: HardhatEthersSigner[];
   beforeEach(async () => {
     signers = await hre.ethers.getSigners();
+    managers = signers.slice(0, 5);
     myTokenC = await hre.ethers.deployContract("MyToken", [
       "MyToken",
       "MT",
@@ -18,6 +20,7 @@ describe("TinyBank", () => {
     ]);
     tinyBankC = await hre.ethers.deployContract("TinyBank", [
       await myTokenC.getAddress(),
+      managers.map((manager) => manager.address),
     ]);
     myTokenC.setManager(tinyBankC.getAddress());
   });
@@ -76,58 +79,40 @@ describe("TinyBank", () => {
     });
 
     it("Should revert when changing rewardPerBlock by hacker", async () => {
-      const hacker = signers[3];
+      const hacker = signers[5];
       const rewardToChange = hre.ethers.parseUnits("10000", DECIMALS);
       await expect(
         tinyBankC.connect(hacker).setRewardPerBlock(rewardToChange),
-      ).to.be.revertedWith("You are not a manager");
+      ).to.be.revertedWith("Not all managers confirmed yet");
     });
 
     it("Should revert when caller is not a manager", async () => {
-      const rewardToChange = hre.ethers.parseUnits("10000", DECIMALS);
-
-      await tinyBankC.setManagers(
-        signers[0].address,
-        signers[1].address,
-        signers[2].address,
+      const hacker = signers[5];
+      await expect(tinyBankC.connect(hacker).confirm()).to.be.revertedWith(
+        "You are not one of managers",
       );
-
-      await expect(
-        tinyBankC.connect(signers[3]).setRewardPerBlock(rewardToChange),
-      ).to.be.revertedWith("You are not a manager");
     });
 
     it("Should revert when not all managers confirmed", async () => {
       const rewardToChange = hre.ethers.parseUnits("10000", DECIMALS);
 
-      await tinyBankC.setManagers(
-        signers[0].address,
-        signers[1].address,
-        signers[2].address,
-      );
-
-      await tinyBankC.connect(signers[0]).confirm();
-      await tinyBankC.connect(signers[1]).confirm();
+      for (const manager of managers.slice(0, 4)) {
+        await tinyBankC.connect(manager).confirm();
+      }
 
       await expect(
-        tinyBankC.connect(signers[0]).setRewardPerBlock(rewardToChange),
-      ).to.be.revertedWith("Not all confirmed yet");
+        tinyBankC.connect(managers[0]).setRewardPerBlock(rewardToChange),
+      ).to.be.revertedWith("Not all managers confirmed yet");
     });
 
     it("Should change rewardPerBlock when all managers confirmed", async () => {
       const rewardToChange = hre.ethers.parseUnits("10000", DECIMALS);
 
-      await tinyBankC.setManagers(
-        signers[0].address,
-        signers[1].address,
-        signers[2].address,
-      );
+      for (const manager of managers) {
+        await tinyBankC.connect(manager).confirm();
+      }
 
-      await tinyBankC.connect(signers[0]).confirm();
-      await tinyBankC.connect(signers[1]).confirm();
-      await tinyBankC.connect(signers[2]).confirm();
-
-      await tinyBankC.connect(signers[0]).setRewardPerBlock(rewardToChange);
+      await tinyBankC.connect(managers[0]).setRewardPerBlock(rewardToChange);
 
       expect(await tinyBankC.rewardPerBlock()).equal(rewardToChange);
     });
