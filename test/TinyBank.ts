@@ -8,10 +8,8 @@ describe("TinyBank", () => {
   let signers: HardhatEthersSigner[];
   let myTokenC: MyToken;
   let tinyBankC: TinyBank;
-  let managers: HardhatEthersSigner[];
   beforeEach(async () => {
     signers = await hre.ethers.getSigners();
-    managers = signers.slice(0, 5);
     myTokenC = await hre.ethers.deployContract("MyToken", [
       "MyToken",
       "MT",
@@ -82,7 +80,7 @@ describe("TinyBank", () => {
     });
 
     it("Should revert when changing rewardPerBlock by hacker", async () => {
-      const hacker = signers[5];
+      const hacker = signers[3];
       const rewardToChange = hre.ethers.parseUnits("10000", DECIMALS);
       await expect(
         tinyBankC.connect(hacker).setRewardPerBlock(rewardToChange),
